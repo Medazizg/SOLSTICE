@@ -1,0 +1,50 @@
+{
+  "name": "solstice-residences",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build && node scripts/check-budget.mjs",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "budget": "node scripts/check-budget.mjs",
+    "postinstall": "node scripts/copy-decoders.mjs",
+    "prebuild": "node scripts/copy-decoders.mjs",
+    "glb:test": "node scripts/make-test-tower-glb.mjs",
+    "glb:optimize": "node scripts/optimize-glb.mjs",
+    "glb:compress": "node scripts/compress-glbs.mjs",
+    "sky:bake": "node scripts/make-sky.mjs"
+  },
+  "dependencies": {
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "@react-three/postprocessing": "^3.2.2",
+    "gsap": "^3.15.1",
+    "lenis": "^1.3.28",
+    "maath": "^0.10.8",
+    "next": "^15.5.29",
+    "postprocessing": "^6.39.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.180.0",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@gltf-transform/cli": "^4.5.1",
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^20.19.43",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.180.0",
+    "draco3dgltf": "^1.5.9",
+    "ktx2-encoder": "^0.6.0",
+    "meshoptimizer": "^1.3.0",
+    "r3f-perf": "^7.2.3",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3"
+  }
+}

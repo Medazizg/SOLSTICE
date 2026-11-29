@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1350" viewBox="0 0 2400 1350">
+  <defs>
+    <linearGradient id="v" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#14161c"/><stop offset="0.55" stop-color="#3a3330"/><stop offset="1" stop-color="#221c18"/>
+    </linearGradient>
+    <radialGradient id="win" cx="0.3" cy="0.42" r="0.45"><stop offset="0" stop-color="#b88a63" stop-opacity="0.8"/><stop offset="1" stop-color="#b88a63" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="2400" height="1350" fill="url(#v)"/>
+  <rect width="2400" height="1350" fill="url(#win)"/>
+  <rect x="240" y="216" width="1008" height="702" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.22" stroke-width="3"/>
+  <line x1="744" y1="216" x2="744" y2="918.0000000000001" stroke="#ffffff" stroke-opacity="0.22" stroke-width="3"/>
+  <polygon points="0,1350 432,972 1967.9999999999998,972 2400,1350" fill="#000000" fill-opacity="0.18"/>
+  <text x="1200" y="1161" text-anchor="middle" font-family="Georgia, serif" font-size="72" fill="#ECE6DA" fill-opacity="0.85">Primary Bedroom</text>
+  <text x="1200" y="1217" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="26" letter-spacing="7" fill="#C9A227">STILL PLACEHOLDER · REPLACE WITH RENDER</text>
+</svg>

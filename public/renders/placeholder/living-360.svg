@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="4096" height="2048" viewBox="0 0 4096 2048">
+  <defs>
+    <linearGradient id="v" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0f1824"/><stop offset="0.46" stop-color="#3a2f2a"/>
+      <stop offset="0.5" stop-color="#c98a5a"/><stop offset="0.54" stop-color="#3a2f2a"/><stop offset="1" stop-color="#2a211c"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.25" cy="0.5" r="0.22"><stop offset="0" stop-color="#c98a5a" stop-opacity="0.75"/><stop offset="1" stop-color="#c98a5a" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="4096" height="2048" fill="url(#v)"/>
+  <rect width="4096" height="2048" fill="url(#sun)"/>
+  <rect x="327.68" y="614.4" width="1392.64" height="696.32" fill="#ffffff" fill-opacity="0.05" stroke="#ffffff" stroke-opacity="0.18" stroke-width="3"/>
+  <line x1="0" y1="0" x2="0" y2="2048" stroke="#ffffff" stroke-opacity="0.14" stroke-width="2"/>
+  <text x="18" y="1002" font-family="Georgia, serif" font-size="34" fill="#ffffff" fill-opacity="0.35">0°</text>
+  <line x1="341.3333333333333" y1="0" x2="341.3333333333333" y2="2048" stroke="#ffffff" stroke-opacity="0.06" stroke-width="2"/>
+  <text x="359.3333333333333" y="1002" font-family="Georgia, serif" font-size="34" fill="#ffffff" fill-opacity="0.35">30°</text>
+  <line x1="682.6666666666666" y1="0" x2="682.6666666666666" y2="2048" stroke="#ffffff" stroke-opacity="0.06" stroke-width="2"/>
+  <text x="700.6666666666666" y="1002" font-family="Georgia, serif" font-size="34" fill="#ffffff" fill-opacity="0.35">60°</text>
+  <line x1="1024" y1="0" x2="1024" y2="2048" stroke="#ffffff" stroke-opacity="0.14" stroke-width="2"/>
+  <text x="1042" y="1002" font-family="Georgia, serif" font-size="34" fill="#ffffff" fill-opacity="0.35">90°</text>
+  <line x1="1365.3333333333333" y1="0" x2="1365.3333333333333" y2="2048" stroke="#ffffff" stroke-opacity="0.06" stroke-width="2"/>
+  <text x="1383.3333333333333" y="1002" font-family="Georgia, serif" font-size="34" fill="#ffffff" fill-opacity="0.35">120°</text>
+  <line x1="1706.6666666666667" y1="0" x2="1706.6666666666667" y2="2048" stroke="#ffffff" stroke-opacity="0.06" stroke-width="2"/>
+  <text x="1724.6666666666667" y="1002" font-family="Georgia, serif" font-size="34" fill="#ffffff" fill-opacity="0.35">150°</text>
+  <line x1="2048" y1="0" x2="2048" y2="2048" stroke="#ffffff" stroke-opacity="0.14" stroke-width="2"/>
+  <text x="2066" y="1002" font-family="Georgia, serif" font-size="34" fill="#ffffff" fill-opacity="0.35">180°</text>
+  <line x1="2389.3333333333335" y1="0" x2="2389.3333333333335" y2="2048" stroke="#ffffff" stroke-opacity="0.06" stroke-width="2"/>
+  <text x="2407.3333333333335" y="1002" font-family="Georgia, serif" font-size="34" fill="#ffffff" fill-opacity="0.35">210°</text>
+  <line x1="2730.6666666666665" y1="0" x2="2730.6666666666665" y2="2048" stroke="#ffffff" stroke-opacity="0.06" stroke-width="2"/>
+  <text x="2748.6666666666665" y="1002" font-family="Georgia, serif" font-size="34" fill="#ffffff" fill-opacity="0.35">240°</text>
+  <line x1="3072" y1="0" x2="3072" y2="2048" stroke="#ffffff" stroke-opacity="0.14" stroke-width="2"/>
+  <text x="3090" y="1002" font-family="Georgia, serif" font-size="34" fill="#ffffff" fill-opacity="0.35">270°</text>
+  <line x1="3413.3333333333335" y1="0" x2="3413.3333333333335" y2="2048" stroke="#ffffff" stroke-opacity="0.06" stroke-width="2"/>
+  <text x="3431.3333333333335" y="1002" font-family="Georgia, serif" font-size="34" fill="#ffffff" fill-opacity="0.35">300°</text>
+  <line x1="3754.6666666666665" y1="0" x2="3754.6666666666665" y2="2048" stroke="#ffffff" stroke-opacity="0.06" stroke-width="2"/>
+  <text x="3772.6666666666665" y="1002" font-family="Georgia, serif" font-size="34" fill="#ffffff" fill-opacity="0.35">330°</text>
+  <line x1="4096" y1="0" x2="4096" y2="2048" stroke="#ffffff" stroke-opacity="0.14" stroke-width="2"/>
+  <line x1="0" y1="512" x2="4096" y2="512" stroke="#ffffff" stroke-opacity="0.05" stroke-width="2"/>
+  <line x1="0" y1="1536" x2="4096" y2="1536" stroke="#ffffff" stroke-opacity="0.05" stroke-width="2"/>
+  <line x1="0" y1="1024" x2="4096" y2="1024" stroke="#C9A227" stroke-opacity="0.6" stroke-width="3"/>
+  <text x="2048" y="860.16" text-anchor="middle" font-family="Georgia, serif" font-size="96" fill="#ECE6DA" fill-opacity="0.85">Living &amp; Kitchen</text>
+  <text x="2048" y="930.16" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="34" letter-spacing="8" fill="#C9A227">360° PLACEHOLDER · REPLACE WITH RENDER</text>
+</svg>
