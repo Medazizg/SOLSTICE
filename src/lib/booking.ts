@@ -1,8 +1,9 @@
 /**
  * Sales-gallery appointment request: one validator shared by the browser form (instant, inline
  * errors) and the API route (authoritative), so both always agree on what is valid.
- * Pure and framework-free.
+ * Pure and framework-free, with relative imports only: the Cloudflare Pages Function bundles it too.
  */
+import { UNIT_BY_ID, UNITS } from "../data/units";
 
 export const BEDROOM_CHOICES = [
   { value: "1", label: "1 bed" },
@@ -24,6 +25,15 @@ export const TIME_CHOICES = [
   { value: "evening", label: "Evening" },
 ] as const;
 
+/** Residences a visitor can ask to see (sold ones are left out), highest floor first. */
+export const RESIDENCE_CHOICES: readonly { value: string; label: string }[] = UNITS.filter((u) => u.status !== "sold")
+  .slice()
+  .sort((a, b) => b.floor - a.floor || a.line.localeCompare(b.line))
+  .map((u) => ({
+    value: u.id,
+    label: `Residence ${u.floor}${u.line} · ${u.beds} bed · ${u.aspect === "ocean" ? "Ocean" : "Bay"}${u.status === "reserved" ? " · Reserved" : ""}`,
+  }));
+
 export interface BookingRequest {
   name: string;
   email: string;
@@ -31,6 +41,8 @@ export interface BookingRequest {
   country: string;
   bedrooms: string;
   purpose: string;
+  /** Unit id (e.g. unit_L19_A), or "" for no specific residence. */
+  residence: string;
   date: string;
   time: string;
   message: string;
@@ -42,7 +54,7 @@ export type BookingErrors = Partial<Record<BookingField, string>>;
 export type BookingResult = { ok: true; data: BookingRequest } | { ok: false; errors: BookingErrors };
 
 /** Order errors are reported (and focused) in: the order the fields appear on the form. */
-export const FIELD_ORDER: readonly BookingField[] = ["name", "email", "phone", "country", "bedrooms", "purpose", "date", "time", "message", "consent"];
+export const FIELD_ORDER: readonly BookingField[] = ["name", "email", "phone", "country", "bedrooms", "purpose", "residence", "date", "time", "message", "consent"];
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE_RE = /^\+?[0-9 ()./-]{6,24}$/;
@@ -68,6 +80,7 @@ export function validateBooking(input: Record<string, unknown>, earliest: string
     country: str(input.country, 80),
     bedrooms: str(input.bedrooms, 10),
     purpose: str(input.purpose, 10),
+    residence: str(input.residence, 20),
     date: str(input.date, 10),
     time: str(input.time, 10),
     message: str(input.message, 2000),
@@ -81,6 +94,11 @@ export function validateBooking(input: Record<string, unknown>, earliest: string
   if (data.phone && !PHONE_RE.test(data.phone)) errors.phone = "Use digits only, with your country code, e.g. +34 600 000 000.";
   if (!oneOf(data.bedrooms, BEDROOM_CHOICES)) errors.bedrooms = "Please choose one of the options.";
   if (!oneOf(data.purpose, PURPOSE_CHOICES)) errors.purpose = "Please choose one of the options.";
+  if (data.residence) {
+    const unit = UNIT_BY_ID.get(data.residence);
+    if (!unit) errors.residence = "Please choose a residence from the list.";
+    else if (unit.status === "sold") errors.residence = "That residence is no longer available. Choose another, or leave it open.";
+  }
   if (!data.date) errors.date = "Please choose a preferred date.";
   else if (!DATE_RE.test(data.date) || Number.isNaN(Date.parse(data.date))) errors.date = "Please choose a valid date.";
   else if (data.date < earliest) errors.date = "Please choose today or a later date.";

@@ -1,37 +1,45 @@
 #!/usr/bin/env node
 /**
- * Static export for plain static hosts (Cloudflare Pages drag-and-drop, any CDN) → ./out
+ * Static export for Cloudflare Pages (or any static host) → ./out
  *
- * `output: "export"` cannot include server route handlers, so src/app/api is moved aside for the
- * build and always restored afterwards. On a static host the appointment form has no endpoint;
- * use the normal `npm run build` (Vercel / Node) when the form must work.
+ * The Next API route (`route.server.ts`) is skipped by pageExtensions in static mode; on
+ * Cloudflare, functions/api/appointment.ts serves /api/appointment instead. Both share
+ * src/lib/appointment.ts. Type-checks first (Next's own check is off for the export, see
+ * next.config.ts).
+ *
+ * With output: "export", Next writes the finished site to distDir (so NEXT_DIST_DIR=out) but
+ * still uses .next for its intermediate build. An existing Node build in .next is set aside and
+ * restored afterwards, so `npm run build:static` never breaks a later `npm start`.
  */
 import { execSync } from "node:child_process";
-import { existsSync, renameSync } from "node:fs";
+import { existsSync, renameSync, rmSync } from "node:fs";
 
-const api = "src/app/api";
-const parked = "src/.api-parked";
+const run = (cmd, env = {}) => execSync(cmd, { stdio: "inherit", env: { ...process.env, ...env } });
+
+const node = ".next";
+const parked = ".next-node-parked";
 
 if (existsSync(parked)) {
-  console.error(`${parked} exists — a previous static build was interrupted. Move it back to ${api} first.`);
+  console.error(`${parked} exists: a previous static build was interrupted. Rename it back to ${node} (or delete it) first.`);
   process.exit(1);
 }
 
-try {
-  execSync("npx tsc --noEmit", { stdio: "inherit" });
-} catch {
-  process.exit(1);
-}
-
-const hadApi = existsSync(api);
-if (hadApi) renameSync(api, parked);
 let code = 0;
+const hadNode = existsSync(node);
 try {
-  execSync("npx next build", { stdio: "inherit", env: { ...process.env, STATIC_EXPORT: "1", NEXT_DIST_DIR: "out" } });
-} catch {
+  run("node scripts/copy-decoders.mjs");
+  run("npx tsc --noEmit");
+  if (hadNode) renameSync(node, parked);
+  run("npx next build", { STATIC_EXPORT: "1", NEXT_DIST_DIR: "out" });
+  if (!existsSync("out/index.html")) throw new Error("export finished without out/index.html");
+} catch (err) {
+  if (err instanceof Error && !("status" in err)) console.error(err.message);
   code = 1;
 } finally {
-  if (hadApi) renameSync(parked, api);
+  if (hadNode) {
+    rmSync(node, { recursive: true, force: true });
+    renameSync(parked, node);
+  }
 }
 if (code === 0) console.log("\nStatic site written to ./out");
 process.exit(code);

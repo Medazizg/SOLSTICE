@@ -12,9 +12,12 @@ const nextConfig: NextConfig = {
   experimental: { inlineCss: true },
   // Lets a dev server run beside a production build without sharing (and corrupting) one .next.
   distDir: process.env.NEXT_DIST_DIR || ".next",
-  // `npm run build:static` → plain HTML/JS in ./out for static hosts (Cloudflare Pages, any CDN).
-  // build-static.mjs type-checks first with the API route in place; Next's own check is skipped
-  // here because other dist dirs' generated types still reference the parked route.
+  // Server-only files (`route.server.ts`) are routed on Node builds only. The static export
+  // (`npm run build:static` → ./out for Cloudflare Pages) leaves them out; there the Pages Function
+  // in functions/ answers the same paths. build-static.mjs exports to ./out (distDir
+  // is the export target in this mode) and runs tsc itself, since Next's check would emit types
+  // into the export.
+  pageExtensions: process.env.STATIC_EXPORT ? ["tsx", "ts", "jsx", "js"] : ["tsx", "ts", "jsx", "js", "server.ts"],
   ...(process.env.STATIC_EXPORT
     ? { output: "export" as const, images: { unoptimized: true }, trailingSlash: true, typescript: { ignoreBuildErrors: true } }
     : {}),

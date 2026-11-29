@@ -4,7 +4,8 @@
  * Private sales-gallery appointment form.
  *
  * Works without JavaScript: a plain POST to /api/appointment with native `required` checks; the
- * route answers with a redirect to /residences/requested or /residences/request-failed.
+ * handler answers with a redirect to /residences/requested or /residences/request-failed. The
+ * same path is served by the Next route on Node and by the Pages Function on Cloudflare.
  * With JavaScript: shared validation (lib/booking) with inline errors and an error summary,
  * a loading state, then an in-place success panel or a specific, retryable error.
  *
@@ -18,13 +19,14 @@ import {
   type BookingField,
   FIELD_ORDER,
   PURPOSE_CHOICES,
+  RESIDENCE_CHOICES,
   TIME_CHOICES,
   isoDay,
   validateBooking,
 } from "@/lib/booking";
 
 type Status = "idle" | "submitting" | "success" | "error";
-type ErrorKind = "not_configured" | "network" | "server";
+type ErrorKind = "not_configured" | "rate_limited" | "network" | "server";
 
 const FIELD_LABEL: Record<BookingField, string> = {
   name: "Full name",
@@ -33,6 +35,7 @@ const FIELD_LABEL: Record<BookingField, string> = {
   country: "Country of residence",
   bedrooms: "Bedrooms",
   purpose: "Buying",
+  residence: "Residence",
   date: "Preferred date",
   time: "Preferred time",
   message: "Anything we should prepare?",
@@ -57,10 +60,14 @@ export function BookingForm() {
   const [errors, setErrors] = useState<BookingErrors>({});
   const [showSummary, setShowSummary] = useState(false);
   const [sentTo, setSentTo] = useState({ name: "", email: "" });
+  const [residence, setResidence] = useState("");
 
   useEffect(() => {
     setEnhanced(true);
     setMinDate(localToday());
+    // /residences?residence=unit_L19_A#book (from availability or the 3D panel) preselects it.
+    const fromUrl = new URLSearchParams(window.location.search).get("residence");
+    if (fromUrl && RESIDENCE_CHOICES.some((c) => c.value === fromUrl)) setResidence(fromUrl);
   }, []);
   useEffect(() => {
     if (status === "success") successRef.current?.focus();
@@ -113,7 +120,7 @@ export function BookingForm() {
         requestAnimationFrame(() => summaryRef.current?.focus());
         return;
       }
-      setErrorKind(body.error === "not_configured" ? "not_configured" : "server");
+      setErrorKind(body.error === "not_configured" ? "not_configured" : body.error === "rate_limited" ? "rate_limited" : "server");
       setStatus("error");
     } catch {
       setErrorKind("network");
@@ -199,6 +206,32 @@ export function BookingForm() {
       <Choices name="bedrooms" legend="Bedrooms" choices={BEDROOM_CHOICES} error={errors.bedrooms} />
       <Choices name="purpose" legend="Buying" choices={PURPOSE_CHOICES} error={errors.purpose} />
 
+      <div className="flex flex-col gap-1">
+        <label htmlFor="f-residence" className="label text-plum-soft">
+          Residence <span className="normal-case tracking-normal">(optional)</span>
+        </label>
+        <select
+          id="f-residence"
+          name="residence"
+          value={residence}
+          onChange={(e) => {
+            setResidence(e.target.value);
+            recheck("residence");
+          }}
+          aria-invalid={errors.residence ? true : undefined}
+          aria-describedby={describedBy("residence")}
+          className="field-input"
+        >
+          <option value="">No specific residence</option>
+          {RESIDENCE_CHOICES.map((c) => (
+            <option key={c.value} value={c.value}>
+              {c.label}
+            </option>
+          ))}
+        </select>
+        <FieldError id="residence" error={errors.residence} />
+      </div>
+
       <div className="grid gap-8 sm:grid-cols-2">
         <div className="flex flex-col gap-1">
           <label htmlFor="f-date" className="label text-plum-soft">
@@ -269,6 +302,11 @@ export function BookingForm() {
             <>
               <p className="font-normal">Online booking isn&rsquo;t connected yet.</p>
               <p className="mt-1">Your details weren&rsquo;t sent. Please contact the sales gallery directly: {"{{sales_phone}}"} · {"{{sales_email}}"}.</p>
+            </>
+          ) : errorKind === "rate_limited" ? (
+            <>
+              <p className="font-normal">Too many requests from this connection.</p>
+              <p className="mt-1">Please wait a few minutes and try again, or contact the sales gallery: {"{{sales_phone}}"} · {"{{sales_email}}"}.</p>
             </>
           ) : errorKind === "network" ? (
             <>

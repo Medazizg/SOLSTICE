@@ -41,6 +41,9 @@
     ".next-prod/types/**/*.ts"
   ],
   "exclude": [
-    "node_modules"
+    "node_modules",
+    ".wrangler",
+    ".next-node-parked",
+    "out"
   ]
 }

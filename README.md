@@ -4,7 +4,8 @@ Next.js + React Three Fiber. Tower → façade → floor-plan dollhouse → room
 
 ```bash
 npm run dev          # http://localhost:3000   (?debug for the HUD, ?tier=low|medium|high to pin quality)
-npm run build        # next build + static performance budget (scripts/check-budget.mjs)
+npm run build        # next build + static performance budget (scripts/check-budget.mjs) → Node / Vercel
+npm run build:static # static export → ./out for Cloudflare Pages (see "Deploy")
 npm run typecheck
 node scripts/fetch-textures.mjs   # (re)build the plan's PBR texture sets → public/textures/plan/
 npm run glb:compress # every assets/models/*.glb → public/models/<name>.glb (2048 px) + <name>.1k.glb (1024 px)
@@ -12,6 +13,58 @@ npm run sky:bake     # bake the LOW tier's static sky → public/textures/sky/du
 ```
 
 Performance budget: **60 FPS, < 120 draw calls, < 500k triangles** (`src/lib/budget.ts`, enforced by `PerfProbe`).
+
+---
+
+## Deploy
+
+The same code ships to two kinds of host. Everything except `/api/appointment` is static on both.
+
+| | Node host (Vercel, `next start`) | Cloudflare Pages |
+|---|---|---|
+| Build command | `npm run build` | `npm run build:static` |
+| Output | `.next` | `out/` |
+| `/api/appointment` | Next route `src/app/api/appointment/route.server.ts` | Pages Function `functions/api/appointment.ts` |
+| Webhook setting | env var `BOOKING_WEBHOOK_URL` | Pages variable `BOOKING_WEBHOOK_URL` (read from the Function's `env`, not `process.env`) |
+| Rate limit store | memory, per instance | memory per isolate, or the `RATE_LIMIT_KV` KV binding if one is bound |
+
+**One handler.** Both endpoints call `src/lib/appointment.ts`. It uses standard `Request`/`Response`
+and relative imports only, so the Pages Function bundles it as is. Both give the same responses:
+
+| Request | JSON (enhanced form) | Form post (no JavaScript) |
+|---|---|---|
+| valid, delivered | `200 {ok:true}` | `303 → /residences/requested` |
+| honeypot `company` filled | `200 {ok:true}` (quietly dropped) | `303 → /residences/requested` |
+| unreadable body | `400 bad_request` | `303 → /residences/request-failed?reason=bad_request` |
+| invalid fields | `422 invalid` + `errors` per field | `303 → …?reason=invalid` |
+| over 5 requests per IP per 10 min | `429 rate_limited` + `Retry-After` | `303 → …?reason=rate_limited` |
+| no webhook set | `503 not_configured` | `303 → …?reason=not_configured` |
+| webhook failed | `502 upstream` | `303 → …?reason=upstream` |
+
+Validation is `validateBooking` in `src/lib/booking.ts`, shared with the form. Name and email are
+required. Phone is optional and checked for format when given. Residence is optional and must be
+an unsold unit id when given. A preferred date is required and cannot be in the past.
+
+**How the static build leaves the Next route out.** The route file is named `route.server.ts`.
+`next.config.ts` adds `server.ts` to `pageExtensions` only on server builds, so the export never
+sees it. Nothing is moved or deleted. `build:static` runs `tsc`, exports to `out/`, and sets aside
+any Node build in `.next` while it runs, so the two builds never overwrite each other.
+
+**Cloudflare setup.** Functions are only compiled for Git-connected projects or
+`npx wrangler pages deploy out`. Dashboard drag-and-drop uploads the static files without
+`functions/`, so the booking form has no endpoint there.
+- Git: build command `npm run build:static`, output directory `out`, root directory empty (the
+  repo root, where `functions/` is).
+- CLI: `npm run build:static && npx wrangler pages deploy out`, run from the repo root.
+- Variables: set `BOOKING_WEBHOOK_URL` (as a secret). Optionally bind a KV namespace as
+  `RATE_LIMIT_KV`.
+- Local test: `npx wrangler pages dev out --binding BOOKING_WEBHOOK_URL=<url>`.
+
+**Availability is client-side on both hosts.** `/availability` is a static page. Filtering,
+sorting and paging (24 per page) run in the browser over the 128-unit array, and the state
+lives in the query string (`?beds=3&aspect=ocean&page=2`), so a filtered view can be shared,
+bookmarked and restored with back/forward. The server HTML is the unfiltered first page plus the
+full inventory as JSON-LD. Without JavaScript the filter controls don't apply.
 
 ---
 
