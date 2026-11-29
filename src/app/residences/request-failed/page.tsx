@@ -13,7 +13,8 @@ const COPY: Record<string, string> = {
 
 /** Where the no-JavaScript booking form lands when a request fails. */
 export default async function RequestFailed({ searchParams }: { searchParams: Promise<{ reason?: string }> }) {
-  const { reason } = await searchParams;
+  // Static export (build:static) has no request to read: show the generic message.
+  const { reason } = process.env.STATIC_EXPORT ? {} as { reason?: string } : await searchParams;
   return (
     <SimplePage eyebrow="Request not sent" title="Let’s try that again." cta={false}>
       <p>{COPY[reason ?? ""] ?? COPY.upstream}</p>

@@ -12,6 +12,12 @@ const nextConfig: NextConfig = {
   experimental: { inlineCss: true },
   // Lets a dev server run beside a production build without sharing (and corrupting) one .next.
   distDir: process.env.NEXT_DIST_DIR || ".next",
+  // `npm run build:static` → plain HTML/JS in ./out for static hosts (Cloudflare Pages, any CDN).
+  // build-static.mjs type-checks first with the API route in place; Next's own check is skipped
+  // here because other dist dirs' generated types still reference the parked route.
+  ...(process.env.STATIC_EXPORT
+    ? { output: "export" as const, images: { unoptimized: true }, trailingSlash: true, typescript: { ignoreBuildErrors: true } }
+    : {}),
 };
 
 export default nextConfig;

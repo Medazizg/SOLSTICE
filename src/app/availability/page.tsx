@@ -43,7 +43,8 @@ const priceSteps = (() => {
 })();
 
 export default async function AvailabilityPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const filter = parseFilter(await searchParams);
+  // Static export (build:static) has no request to read: render the unfiltered list.
+  const filter = parseFilter(process.env.STATIC_EXPORT ? {} : await searchParams);
   const results = filterUnits(filter);
   const query = filterToQuery(filter);
 

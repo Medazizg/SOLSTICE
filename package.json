@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build && node scripts/check-budget.mjs",
+    "build:static": "node scripts/build-static.mjs",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "budget": "node scripts/check-budget.mjs",
